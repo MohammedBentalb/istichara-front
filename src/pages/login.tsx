@@ -46,7 +46,7 @@ export default function Login() {
 
     try {
       console.log({ email, password });
-      const res = await fetch("http://localhost:8000/auth/login", {
+      const res = await fetch("/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -111,7 +111,7 @@ export default function Login() {
 
         <p className="auth-footer">
           No account?{" "}
-          <Link to="/register" className="auth-link">
+          <Link to="/auth/register" className="auth-link">
             Create one
           </Link>
         </p>

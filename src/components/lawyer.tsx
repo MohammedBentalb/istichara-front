@@ -1,56 +1,161 @@
-import { Briefcase, Clock, MapPin, Star } from "lucide-react";
-import "../styles/home.css";
+// src/pages/Register.tsx
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "../styles/login.css";
+import useAuth from "../hooks/useAuth";
 
-type LawyerType = {
-    id: number,
-    nom: string,
-    email: string,
-    ville: string,
-    years_of_experience: number,
-    specialite: string,
-    rating: number,
-    reviews: number,
-    phone: number,
-    image: string,
-    rate: number,
-    description: string;
-  }
-
-const LawyerCard = ({ lawyer , onClick }: {lawyer: LawyerType, onClick: (lawyer: LawyerType) => void}) => {
-  return (
-    <div className="lawyer-card" onClick={() => onClick(lawyer)}>
-      <div className="lawyer-card-header">
-        <img src={lawyer.image} alt={lawyer.nom} className="lawyer-avatar" />
-        <div className="lawyer-basic-info">
-          <h3 className="lawyer-name">{lawyer.nom}</h3>
-          <p className="lawyer-specialty">{lawyer.specialite}</p>
-          <div className="lawyer-rating">
-            <Star size={14} fill="#d97706" color="#d97706" />
-            <span>{lawyer.rating}</span>
-            <span className="reviews-count">({lawyer.reviews} avis)</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="lawyer-details">
-        <div className="detail-item">
-          <MapPin size={13} />
-          <span>{lawyer.ville}</span>
-        </div>
-        <div className="detail-item">
-          <Briefcase size={13} />
-          <span>{lawyer.years_of_experience} ans d'expérience</span>
-        </div>
-        <div className="detail-item rate">
-          <Clock size={13} />
-          <span className="rate-text">{lawyer.rate}/consultation</span>
-        </div>
-      </div>
-
-      <button className="view-profile-btn">Voir le profil</button>
-    </div>
-  );
+type Errors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
+  general?: string;
 };
 
+export default function Register() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-export default LawyerCard;
+  const validate = (): boolean => {
+    const newErrors: Errors = {};
+
+    if (!name) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!email) {
+      newErrors.email = "Email is required";
+    } else if (!/^\S+@\S+\.\S+$/.test(email)) {
+      newErrors.email = "Invalid email format";
+    }
+
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else if (password.length < 6) {
+      newErrors.password = "Password is too short";
+    }
+
+    if (!confirmPassword) {
+      newErrors.confirmPassword = "Please confirm your password";
+    } else if (password !== confirmPassword) {
+      newErrors.confirmPassword = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setLoading(true);
+    setErrors({});
+
+    try {
+      const res = await fetch("http://localhost:8000/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Registration failed");
+      }
+
+      console.log("Registered:", data);
+
+      // automatically log in the new user
+      if (data.data) {
+        login(data.data);
+      }
+
+      navigate("/"); // redirect after register
+    } catch (err: any) {
+      setErrors({ general: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <form className="auth-card" onSubmit={handleSubmit} noValidate>
+        <h1 className="auth-title">Register</h1>
+
+        {errors.general && <div className="auth-error">{errors.general}</div>}
+
+        <div className="auth-field">
+          <label htmlFor="name">Name</label>
+          <input
+            id="name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+          />
+          {errors.name && <span className="field-error">{errors.name}</span>}
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+          />
+          {errors.email && <span className="field-error">{errors.email}</span>}
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+          />
+          {errors.password && (
+            <span className="field-error">{errors.password}</span>
+          )}
+        </div>
+
+        <div className="auth-field">
+          <label htmlFor="confirmPassword">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
+          />
+          {errors.confirmPassword && (
+            <span className="field-error">{errors.confirmPassword}</span>
+          )}
+        </div>
+
+        <button className="auth-submit" disabled={loading}>
+          {loading ? "Registering…" : "Register"}
+        </button>
+
+        <p className="auth-footer">
+          Already have an account?{" "}
+          <Link to="/login" className="auth-link">
+            Sign in
+          </Link>
+        </p>
+      </form>
+    </div>
+  );
+}

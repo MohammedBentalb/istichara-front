@@ -59,7 +59,7 @@ export default function LayoutHeader() {
         {/* Logo */}
         <Link to="/" className="logo-link">
           <Scale size={28} className="logo-icon" />
-          <span className="logo-text">Justice Connect</span>
+          <span className="logo-text">ISTICHARA</span>
         </Link>
 
         {/* Desktop Navigation */}

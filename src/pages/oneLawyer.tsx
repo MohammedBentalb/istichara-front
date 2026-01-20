@@ -117,12 +117,6 @@ export default function OneLawyer() {
       <div className="search-page">
         <div className="page-header">
           <div className="lawyer-profile-header">
-            <img
-              src={staticData.image}
-              alt={lawyer.name}
-              className="lawyer-avatar"
-              style={{ width: "120px", height: "120px", borderRadius: "50%" }}
-            />
             <div style={{ flex: 1 }}>
               <h1 className="page-title" style={{ marginBottom: "0.5rem" }}>
                 {lawyer.name}
